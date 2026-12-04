@@ -1,0 +1,26 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+C:/Users/alexo/CLionProjects/MoonCreesta/main.cpp
+iostream
+-
+stdio.h
+-
+windows.h
+-
+conio.h
+-
+stdlib.h
+-
+time.h
+-
+list
+-
+cstdlib
+-
+

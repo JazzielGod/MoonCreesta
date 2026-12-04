@@ -1,0 +1,3 @@
+C:/Users/alexo/CLionProjects/MoonCreesta/cmake-build-debug/CMakeFiles/MoonCreesta.dir
+C:/Users/alexo/CLionProjects/MoonCreesta/cmake-build-debug/CMakeFiles/edit_cache.dir
+C:/Users/alexo/CLionProjects/MoonCreesta/cmake-build-debug/CMakeFiles/rebuild_cache.dir
