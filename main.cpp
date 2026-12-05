@@ -742,6 +742,55 @@ bool jugar() {
     return false;
 }
 
+namespace {
+// El juego dibuja hasta la columna 117 y la fila 32 (el borde de abajo).
+constexpr SHORT columnasJuego = 120;
+constexpr SHORT filasJuego = 33;
+
+bool medirVentana(int& columnas, int& filas) {
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    if (!GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info)) return false;
+    columnas = info.srWindow.Right - info.srWindow.Left + 1;
+    filas = info.srWindow.Bottom - info.srWindow.Top + 1;
+    return true;
+}
+
+// Si la consola es mas chica que el area de juego, lo que se dibuja fuera de ella cae en
+// otro lugar y los enemigos se quedan pegados abajo. Por eso no empezamos hasta que quepa.
+bool prepararConsola() {
+    const HANDLE consola = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    if (!GetConsoleScreenBufferInfo(consola, &info)) return true;
+
+    // En la consola clasica de Windows esto basta para agrandarla.
+    const COORD buffer = {std::max(info.dwSize.X, columnasJuego), std::max(info.dwSize.Y, filasJuego)};
+    SetConsoleScreenBufferSize(consola, buffer);
+    const SMALL_RECT ventana = {0, 0, columnasJuego - 1, filasJuego - 1};
+    SetConsoleWindowInfo(consola, TRUE, &ventana);
+
+    // Windows Terminal no deja que el programa cambie su tamano: se lo pedimos al jugador.
+    int columnas = 0, filas = 0, ultimasColumnas = -1, ultimasFilas = -1;
+    while (medirVentana(columnas, filas) && (columnas < columnasJuego || filas < filasJuego)) {
+        if (columnas != ultimasColumnas || filas != ultimasFilas) {
+            system("cls");
+            printf("La ventana es muy chica para el juego: %d x %d.\n", columnas, filas);
+            printf("Necesita al menos %d columnas x %d filas.\n\n", columnasJuego, filasJuego);
+            printf("Agranda o maximiza la ventana, o reduce la letra con Ctrl y la tecla -.\n");
+            printf("El juego sigue solo cuando quepa. Esc para salir.\n");
+            ultimasColumnas = columnas;
+            ultimasFilas = filas;
+        }
+        if (_kbhit()) {
+            const int tecla = _getch();
+            if (tecla == 27) return false;
+            if (tecla == 0 || tecla == 224) _getch();
+        }
+        Sleep(200);
+    }
+    return true;
+}
+}
+
 int main() {
     setvbuf(stdout, nullptr, _IONBF, 0);
     SetConsoleOutputCP(437);
@@ -749,6 +798,7 @@ int main() {
     MusicaArcade musica;
 
     do {
+        if (!prepararConsola()) return 0;
         system("cls");
         punterocontrol();
         portada inicio;
